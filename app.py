@@ -70,7 +70,7 @@ with col1:
     st.image(logo_map[company], width=90)
 
 
-#df = pd.read_csv("data/processed_stock_data.csv", header=[0,1], index_col=0)
+df = pd.read_csv("processed_stock_data.csv", header=[0,1], index_col=0)
 df = yf.download(
     ticker,
     period="1y",
@@ -137,7 +137,7 @@ scaled = scaler.fit_transform(data)
 last_60 = scaled[-60:]
 X_test = np.array([last_60])
 
-model = load_model("models/lstm_model.keras")
+model = load_model("lstm_model.keras")
 #rf_model = joblib.load("models/random_forest_model.pkl")
 try:
     rf_model = joblib.load("models/random_forest_model.pkl")
