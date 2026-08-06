@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 
 st.set_page_config(page_title="AI Stock Price Prediction", layout="wide")
 
-st.title("Stock Price Prediction Dashboard")
+st.title(" AI Stock Price Prediction Dashboard")
 
 st.sidebar.title("Dashboard Menu")
 
@@ -138,7 +138,11 @@ last_60 = scaled[-60:]
 X_test = np.array([last_60])
 
 model = load_model("models/lstm_model.keras")
-rf_model = joblib.load("models/random_forest_model.pkl")
+#rf_model = joblib.load("models/random_forest_model.pkl")
+try:
+    rf_model = joblib.load("models/random_forest_model.pkl")
+except:
+    rf_model = None
 prediction = model.predict(X_test)
 
 dummy = np.zeros((1, len(features)))
@@ -252,7 +256,7 @@ elif predicted_price < actual_price:
     st.write(f"Expected Decrease: ${actual_price - predicted_price:.2f}")
 else:
     st.info("🟡 HOLD Signal")
-st.subheader("🌲 Random Forest Prediction")
+st.subheader(" Random Forest Prediction")
 
 rf_features = [
     "Open",
@@ -267,10 +271,17 @@ rf_features = [
 
 rf_input = df[rf_features].iloc[-1:].values
 
-rf_prediction = rf_model.predict(rf_input)[0]
+if rf_model is not None:
+    rf_prediction = rf_model.predict(rf_input)[0]
 
-st.write(f"Random Forest Prediction : ${rf_prediction:.2f}")
-st.write(f"LSTM Prediction : ${predicted_price:.2f}")
+    st.write(f" Random Forest Prediction : ${rf_prediction:.2f}")
+    st.write(f" LSTM Prediction : ${predicted_price:.2f}")
+
+else:
+    rf_prediction = predicted_price
+
+    st.warning("⚠️ Random Forest model not found.")
+    st.write(f" LSTM Prediction : ${predicted_price:.2f}")
 st.subheader("Model Comparison")
 
 comparison_df = pd.DataFrame({
@@ -294,7 +305,7 @@ fig.add_trace(
 )
 
 fig.update_layout(
-    title="📊 LSTM vs Random Forest",
+    title=" LSTM vs Random Forest",
     template="plotly_dark",
     height=450,
     xaxis_title="Model",
@@ -302,17 +313,17 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
-st.subheader("🤖 AI Recommendation")
+st.subheader(" AI Recommendation")
 
 difference = abs(predicted_price - rf_prediction)
 
 if difference < 2:
-    st.success("✅ Both models predict almost the same price.")
+    st.success(" Both models predict almost the same price.")
 elif predicted_price > rf_prediction:
-    st.info("📈 LSTM predicts a higher future price.")
+    st.info(" LSTM predicts a higher future price.")
 else:
-    st.info("📉 Random Forest predicts a higher future price.")
-st.subheader("📈 Interactive Candlestick Chart")
+    st.info(" Random Forest predicts a higher future price.")
+st.subheader(" Interactive Candlestick Chart")
 
 fig = go.Figure(data=[
     go.Candlestick(
@@ -334,7 +345,7 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
-st.subheader("📊 RSI (Relative Strength Index)")
+st.subheader(" RSI (Relative Strength Index)")
 
 fig = go.Figure()
 
@@ -358,7 +369,7 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
-st.subheader("📊 MACD Indicator")
+st.subheader(" MACD Indicator")
 
 fig = go.Figure()
 
@@ -385,7 +396,7 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
-st.subheader("📈 52 Week Statistics")
+st.subheader("52 Week Statistics")
 
 high = df["High"].max()
 low = df["Low"].min()
@@ -396,7 +407,7 @@ col1.metric("52 Week High", f"${high:.2f}")
 col2.metric("52 Week Low", f"${low:.2f}")
 
 
-st.subheader("📅 Next 7 Days Forecast")
+st.subheader(" Next 7 Days Forecast")
 
 future_prices = []
 
@@ -437,7 +448,7 @@ fig.add_trace(
 )
 
 fig.update_layout(
-    title="📅 Next 7 Days Forecast",
+    title=" Next 7 Days Forecast",
     template="plotly_dark",
     height=450,
     xaxis_title="Day",
@@ -445,7 +456,7 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
-st.subheader("📊 Model Performance")
+st.subheader("Model Performance")
 
 # Demo values (later we'll calculate from test data)
 mae = 2.15
@@ -457,7 +468,7 @@ col1, col2, col3 = st.columns(3)
 col1.metric("MAE", f"{mae:.2f}")
 col2.metric("RMSE", f"{rmse:.2f}")
 col3.metric("R² Score", f"{r2:.2f}")
-st.subheader("📥 Download Prediction Report")
+st.subheader("Download Prediction Report")
 
 report = pd.DataFrame({
     "Actual Price": [actual_price],
@@ -472,11 +483,11 @@ report = pd.DataFrame({
 csv = report.to_csv(index=False).encode("utf-8")
 
 st.download_button(
-    label="📄 Download Report (CSV)",
+    label="Download Report (CSV)",
     data=csv,
     file_name="stock_prediction_report.csv",
     mime="text/csv"
 )
-st.subheader("📋 Prediction Summary")
+st.subheader("Prediction Summary")
 
 st.table(report)
